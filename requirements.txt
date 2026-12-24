@@ -1,0 +1,9 @@
+datasets
+matplotlib
+pandas
+rouge_score
+sacrebleu
+seaborn
+streamlit
+torch
+transformers>=4.50,<5

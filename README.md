@@ -1,149 +1,78 @@
-# AI-code-comment-generator
-This is a Streamlit web application designed to compare two AI models for generating code comments: a pre-trained CodeT5-small model and a custom, scratch-built Tiny Transformer.
-# 🧠 AI Code Comment Generator (Beginner-Focused Case Study)
+# AI Code Comment Generator
 
- Overview
-This project explores **automatic Python code comment generation** using two different Transformer-based approaches:
+Can a Transformer write comments that explain Python code to beginners? This case study compares two models:
 
-1. **CodeT5-small (Base Model)** – a pre-trained model evaluated without fine-tuning  
-2. **Tiny Transformer** – a custom Transformer trained from scratch on expanded mock data
+- **CodeT5-small**, a pre-trained model, used without fine-tuning
+- **Tiny Transformer**, a small encoder-decoder that I trained from scratch in PyTorch on 50 mock samples
 
-The goal of this case study is not to achieve production-level performance, but to **analyze model behavior, limitations, and trade-offs** under constrained data settings, while emphasizing **interpretability and transparency** through visualization.
+I made it for the course Machine Learning and Deep Learning at Technische Hochschule Deggendorf.
 
----
+![Start page of the web app](app.png)
 
-## 🎯 Problem Statement
-Understanding source code is challenging for beginners due to:
-- Missing or unclear comments
-- Technical compiler-style error messages
-- Difficulty understanding the *intent* behind code logic
+## Results of the case study
 
-This project investigates whether Transformer-based models can help generate readable comments and what factors most strongly influence their effectiveness.
+| Metric | CodeT5-small | Tiny Transformer |
+|---|---|---|
+| BLEU | 0.0000 | 0.0000 |
+| ROUGE-1 F1 | 0.1119 | 0.4330 |
+| ROUGE-2 F1 | 0.0000 | 0.0326 |
+| ROUGE-L F1 | 0.1119 | 0.2391 |
+| Average latency | 0.7944 s | 0.7180 s |
 
----
+Both models wrote poor comments. The scores do not show which model is better, because the models were tested on different samples: CodeT5-small on 3 samples, the Tiny Transformer on the 50 samples it was trained on.
 
-## 💡 Project Objectives
-- Compare a **pre-trained Transformer** with a **from-scratch Transformer**
-- Evaluate performance using **BLEU**, **ROUGE**, and **latency**
-- Understand the impact of **dataset size**
-- Demonstrate the importance of **model transparency and visualization**
+## Check of the results
 
----
+The training code in the notebook had a mistake: it compared the predictions with the labels in the wrong order. This version corrects it. The Tiny Transformer was trained again, and both models were also tested on the same 3 samples of new code.
 
-## 🛠️ Technologies Used
-- Python  
-- PyTorch  
-- HuggingFace Transformers (CodeT5-small)  
-- Custom Transformer implementation  
-- Streamlit (visualization and analysis interface)  
+| Metric | CodeT5-small, new code | Tiny Transformer, new code | Tiny Transformer, own training samples |
+|---|---|---|---|
+| BLEU | 0.0000 | 0.0000 | 0.7243 |
+| ROUGE-1 F1 | 0.1119 | 0.1668 | 0.8521 |
+| ROUGE-2 F1 | 0.0000 | 0.0000 | 0.7873 |
+| ROUGE-L F1 | 0.1119 | 0.1200 | 0.8236 |
 
----
+- The Tiny Transformer now repeats its training comments almost word for word. The 50 samples follow one template and differ only in a number.
+- On new code it still writes the training comment, so it has memorized the samples and does not understand the code.
 
-## 📊 Evaluation Summary
+`python evaluate_models.py` repeats this check. The scores of the Tiny Transformer change a little from run to run, because it picks words at random.
 
-### Comparative Model Performance
+What I take from it: 50 samples are far too few to train a model, CodeT5-small [is meant to be fine-tuned first](https://huggingface.co/Salesforce/codet5-small), and a better score is not always a better comment.
 
-| Metric                  | CodeT5-small (Base Model) | Tiny Transformer (Re-trained) |
-|-------------------------|---------------------------|--------------------------------|
-| Average Latency (s)     | 0.7944                    | 0.7180                         |
-| BLEU Score              | 0.0000                    | 0.0000                         |
-| ROUGE-1 F1              | 0.1119                    | 0.4330                         |
-| ROUGE-2 F1              | 0.0000                    | 0.0326                         |
-| ROUGE-L F1              | 0.1119                    | 0.2391                         |
+More detail is in [problem_statement.md](problem_statement.md), [solution_design.md](solution_design.md) and [results.md](results.md).
 
----
+## Web app
 
-## 🧠 Observed Outcomes and Discussion
+Paste Python code and choose a model. The app shows the generated comment, a syntax check and the results above. For the Tiny Transformer it shows a fixed example text, because the trained model is not part of this repository.
 
-### BLEU Scores
-Both models achieved a BLEU score of **0.0000**, indicating no exact n-gram overlap with reference comments.  
-This outcome highlights the unsuitability of BLEU for extremely small datasets and the inability of both models to generate phrasing aligned with reference text under limited data conditions.
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
 
-### ROUGE Scores
-The Tiny Transformer achieved higher ROUGE scores, particularly ROUGE-1 and ROUGE-L.  
-This improvement reflects **lexical overlap learned from repeated exposure to a small dataset**, rather than genuine semantic understanding.  
-The base CodeT5-small model, evaluated without fine-tuning, remained more generic and showed lower overlap.
+The first comment takes longer, because CodeT5-small is downloaded from Hugging Face.
 
-### Inference Latency
-The Tiny Transformer demonstrated slightly lower inference latency due to its simpler architecture and smaller parameter count.  
-CodeT5-small incurred higher latency as expected from a larger, more expressive pre-trained model.
+## Files
 
-### Qualitative Results
-Despite numerical differences, **both models produced largely incoherent and low-quality comments**.  
-This confirms that meaningful natural language generation is **not feasible with extremely small training datasets**, regardless of model architecture.
+| File | Content |
+|---|---|
+| `streamlit_app.py` | The web app |
+| `case_study_for_ai_code_comment_generator.py` | Preprocessing code from the notebook |
+| `tiny_transformer.py` | The Tiny Transformer: model, training samples and training |
+| `evaluate_models.py` | Measures BLEU, ROUGE and latency of both models |
+| `examples/` | Example input and an example output |
+| `output casre.pdf`, `Screenshot 2025-12-24 204803.png` | The first version of the app |
 
----
+## Next steps
 
-## 📌 Key Learnings
+- Train and test on real code instead of mock samples
+- Fine-tune CodeT5-small on a large set of real code and comments
+- Evaluate with BERTScore and with human ratings
 
-### 1️⃣ Data Scale Is Critical
-Transformer models require **large, diverse, and high-quality datasets** to learn meaningful language representations.  
-The mock datasets used in this project (3 and 50 samples) were insufficient for realistic performance.
+## Author
 
-### 2️⃣ Power of Pre-trained Models
-While building a Transformer from scratch is valuable for learning, **pre-trained models such as CodeT5 provide a far stronger foundation**.  
-With proper fine-tuning on sufficient data, pre-trained models dramatically outperform scratch-trained models.
-
-### 3️⃣ Efficiency vs. Practical Quality
-Although the Tiny Transformer showed marginal improvements in ROUGE scores and latency on limited data, these gains do not translate into practical usefulness.  
-In real-world scenarios, **fine-tuned pre-trained models dominate** in both quality and robustness.
-
-### 4️⃣ Importance of Visualization and Transparency
-The Streamlit application played a crucial role in:
-- Visualizing preprocessing steps
-- Comparing metrics across models
-- Making abstract ML concepts understandable
-
-Transparency through visualization is essential when analyzing complex machine learning systems, especially in educational contexts.
-
----
-
-## 🧪 Streamlit Application
-The project includes an interactive **Streamlit dashboard** that:
-- Displays preprocessing details
-- Shows tokenization statistics
-- Compares BLEU, ROUGE, and latency metrics
-- Supports qualitative inspection of model outputs
-
----
-
-## 📂 Project Structure
-ai-code-comment-generator/
-│
-├── app/ # Streamlit application
-├── case-study/ # Detailed written analysis
-├── examples/ # Sample inputs and outputs
-├── screenshots/ # UI visuals
-├── requirements.txt
-└── README.md
-
-
-
----
-
-## 🚀 Future Work
-- Fine-tune CodeT5-small on a large-scale real dataset
-- Replace mock data with millions of code–comment pairs
-- Improve evaluation with semantic metrics (BERTScore, human evaluation)
-- Extend to additional programming languages
-
----
-
-## 🎓 Academic Relevance
-This project is suitable for:
-- Machine Learning and NLP coursework
-- Case study–based evaluation assignments
-- Demonstrations of Transformer limitations
-- Educational tools for ML transparency
-
----
-
-## 👤 Author
 Srikar Batthula
 
----
+## License
 
-## 📄 License
-MIT License
-
-
+[MIT License](LICENSE)

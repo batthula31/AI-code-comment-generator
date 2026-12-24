@@ -34,3 +34,18 @@ and meaningful explanations.
 - Pre-trained models require fine-tuning to be effective
 - From-scratch models can show surface-level improvements but lack robustness
 - Visualization tools are essential for understanding and communicating results
+
+## Later Check
+
+The scores above come from different samples: CodeT5-small was tested on 3 samples, the Tiny Transformer
+on the 50 samples it was trained on. The training code also had a mistake: it compared the predictions
+with the labels in the wrong order. After the correction, `evaluate_models.py` gives:
+
+| Metric | CodeT5-small, new code | Tiny Transformer, new code | Tiny Transformer, own training samples |
+|---|---|---|---|
+| BLEU | 0.0000 | 0.0000 | 0.7243 |
+| ROUGE-1 F1 | 0.1119 | 0.1668 | 0.8521 |
+| ROUGE-2 F1 | 0.0000 | 0.0000 | 0.7873 |
+| ROUGE-L F1 | 0.1119 | 0.1200 | 0.8236 |
+
+The Tiny Transformer has memorized its training samples. On new code, both models write poor comments.
